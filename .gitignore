@@ -1,0 +1,8 @@
+rag/chroma_db/
+rag/tfidf_vectorizer.pkl
+memory/memory.db
+__pycache__/
+*.pyc
+.pytest_cache/
+venv/
+.vscode/
