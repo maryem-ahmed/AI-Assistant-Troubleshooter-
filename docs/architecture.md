@@ -161,10 +161,3 @@ Run with:
 # servers must be running first (see README)
 pytest tests/test_e2e.py -v
 ```
-
-## 6. What's Not Built (explicitly out of scope for 48h)
-
-- Real Odoo XML-RPC client (interface designed for a drop-in swap, not built)
-- Multi-turn conversational memory within a single chat session (each `/chat`
-  call is stateless aside from the employee/record history lookup)
-- Auth/permissions on the assistant API
