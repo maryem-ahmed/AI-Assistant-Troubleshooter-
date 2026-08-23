@@ -13,12 +13,22 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).parent.parent))
 
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import uuid
 
 from graph.orchestrator import graph
 
 app = FastAPI(title="Finance Assistant API")
+
+# Local demo only — a standalone HTML frontend (opened via file:// or a
+# separate dev server) needs this to call the API from the browser.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # thread_id -> last known state snapshot (so /confirm can report before/after)
 _last_state_cache = {}
@@ -33,7 +43,10 @@ class ChatResponse(BaseModel):
     thread_id: str
     intent: str
     answer: str | None = None
+    source: str | None = None
     diagnosis: str | None = None
+    record_type: str | None = None
+    record_id: str | None = None
     proposed_action: str | None = None
     needs_confirmation: bool = False
 
@@ -55,7 +68,13 @@ def chat(req: ChatRequest):
     _last_state_cache[thread_id] = result
 
     if result["intent"] == "domain":
-        return ChatResponse(thread_id=thread_id, intent="domain", answer=result.get("answer"))
+        hits = result.get("rag_hits") or []
+        return ChatResponse(
+            thread_id=thread_id,
+            intent="domain",
+            answer=result.get("answer"),
+            source=hits[0]["source"] if hits else None,
+        )
 
     # Troubleshoot path: graph paused before execute_action (interrupt_before)
     proposed = result.get("proposed_action")
@@ -63,6 +82,8 @@ def chat(req: ChatRequest):
         thread_id=thread_id,
         intent="troubleshoot",
         diagnosis=result.get("diagnosis"),
+        record_type=result.get("record_type"),
+        record_id=result.get("record_id"),
         proposed_action=proposed,
         needs_confirmation=bool(proposed),
     )

@@ -73,7 +73,7 @@ def domain_expert(state: AssistantState) -> AssistantState:
         return state
     top = hits[0]
     state["answer"] = (
-        f"{top['text'][:600]}\n\n(Source: {top['source']})"
+        f"{top['text'][:600]}"
     )
     return state
 
