@@ -8,13 +8,6 @@ See `docs/architecture.md` for the full design writeup.
 pip install -r requirements.txt
 ```
 
-Diagnosis uses Claude via the Anthropic API when `ANTHROPIC_API_KEY` is set,
-and falls back to deterministic rules otherwise — the app runs fully
-without a key, just with simpler diagnosis text.
-
-```bash
-export ANTHROPIC_API_KEY=your-key-here   # optional
-```
 
 ## Run (2 terminals)
 
