@@ -64,7 +64,6 @@ Router (LangGraph node, keyword+entity based)
 | RAG layer | ChromaDB + TF-IDF | Chunked by markdown `##` section. TF-IDF chosen over ChromaDB's default ONNX embedding function specifically to avoid a runtime download dependency — see "Design Decisions" below. |
 | Memory layer | SQLite (`memory/store.py`) | One `issues` table, keyed by `employee_id` + `record_id`. No ORM, no vector store — overkill for this scope. |
 | Odoo integration layer | Mock FastAPI service (`mock_odoo/`) | 5 endpoints simulating Odoo's REST/XML-RPC surface for invoices, expenses, journal entries. See section 3. |
-| Diagnosis | Claude (Anthropic API) with rule-based fallback | Reasons over the live Odoo record + employee's history + raw query. Falls back to deterministic rules if `ANTHROPIC_API_KEY` isn't set or the API call fails — diagnosis is never a single point of failure. See section 4. |
 | Human-in-the-loop checkpoint | LangGraph `interrupt_before=["execute_action"]` | The graph **cannot** reach the Odoo write call without external resumption. This is enforced at the graph-execution level, not a UI-layer gate that could be bypassed. |
 | Frontend | Static HTML/JS (`frontend/index.html`) | No build step, no framework — talks to the assistant API directly via CORS. Renders proposed actions as explicit Confirm/Decline controls so the HITL step is visible, not just logged in JSON. |
 
